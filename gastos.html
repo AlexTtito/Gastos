@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<meta name="theme-color" content="#0f8a5f">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Mis finanzas</title>
+<style>
+:root{--bg:#f3f6f2;--card:#fff;--ink:#16211b;--mute:#66736b;--line:#dde4dd;--acc:#0f8a5f;--accink:#fff;--bad:#c9443f;
+--m1:#3b6fd8;--m2:#8b3fa8;--m3:#d9822b;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1511;--card:#18211b;--ink:#e6efe9;--mute:#93a198;--line:#273229;--acc:#3ccf94;--accink:#0f1511;--bad:#ef7873;--m1:#6a9bff;--m2:#c68be0;--m3:#f0a45c}}
+:root[data-theme="dark"]{--bg:#0f1511;--card:#18211b;--ink:#e6efe9;--mute:#93a198;--line:#273229;--acc:#3ccf94;--accink:#0f1511;--bad:#ef7873;--m1:#6a9bff;--m2:#c68be0;--m3:#f0a45c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.w{max-width:720px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+h1{font-size:1.5rem;margin:0;letter-spacing:-.02em}
+h2{font-size:1rem;margin:0 0 10px}
+input,select,button,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+#mes{width:auto}
+label{display:block;font-size:.8rem;color:var(--mute);margin:10px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kp .card{margin:0}
+.kp,.kp+.card{margin-bottom:12px}
+small,.mu{color:var(--mute);font-size:.82rem;display:block}
+.card>b,.big{display:block;font-size:1.5rem;letter-spacing:-.02em}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:9px;padding:11px 14px;background:var(--acc);color:var(--accink);font-weight:600;cursor:pointer;width:100%;margin-top:12px}
+.btn.g{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button,.chip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 4px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border-radius:99px;padding:5px 12px;font-size:.88rem}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.it{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px;margin-bottom:8px}
+.it .m{flex:1;min-width:0}.it .m b{overflow-wrap:anywhere}.ico{font-size:1.3rem}
+.x{border:0;background:none;cursor:pointer;padding:6px;border-radius:6px;color:var(--mute)}
+.bar{margin-bottom:10px}.bl{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.bt{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:5px 0}.bt i{display:block;height:100%;border-radius:9px}
+.err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin-top:6px}
+section{display:none}section.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{border:0;background:none;padding:6px 2px;cursor:pointer;color:var(--mute);font-size:.72rem;display:grid;gap:2px;justify-items:center}
+nav button span{font-size:1.25rem}
+nav button[aria-selected="true"]{color:var(--acc);font-weight:700}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;place-content:center;gap:12px;text-align:center;padding:24px}#lock.on{display:grid}#lock input{text-align:center;font-size:1.4rem;letter-spacing:.3em;max-width:240px;margin:0 auto}
+.sm{width:auto;margin:0;padding:6px 12px;font-size:.85rem}.ok{color:var(--acc);font-weight:600;font-size:.85rem}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+details summary{cursor:pointer;font-weight:600}
+textarea{min-height:80px;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="lock" role="dialog" aria-label="Bloqueado"><h1>🔒 Mis finanzas</h1><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN"><div class="err" id="pe2" role="alert"></div><button class="btn" id="unl" type="button" style="max-width:240px;margin:0 auto">Desbloquear</button></div>
+<div class="w">
+<header><h1>Mis finanzas</h1><input id="mes" type="month" aria-label="Mes"></header>
+
+<section id="s-res" class="on">
+  <div id="res"></div>
+  <details class="card"><summary>Copia de seguridad</summary>
+    <small style="margin-top:8px">Exporta para guardar o pasar tus datos a otro dispositivo; importa para sumarlos.</small>
+    <textarea id="bk" aria-label="Datos"></textarea>
+    <div class="r2"><button class="btn" id="exp" type="button">Exportar</button><button class="btn g" id="imp" type="button">Importar</button></div>
+  </details>
+</section>
+
+<section id="s-gas">
+  <form class="card" id="fg" novalidate>
+    <h2>Nuevo gasto</h2>
+    <label for="gm">Monto (S/)</label><input id="gm" type="number" inputmode="decimal" step="0.01" min="0">
+    <label>Tipo de pago</label>
+    <div class="seg" id="seg"></div>
+    <div class="r2">
+      <div><label for="gc">Categoría</label><select id="gc"><option>Comida</option><option>Transporte</option><option>Hogar</option><option>Salud</option><option>Ocio</option><option>Compras</option><option>Otros</option></select></div>
+      <div><label for="gd">Fecha</label><input id="gd" type="date"></div>
+    </div>
+    <label for="gq">Cuotas (solo tarjeta; el monto es el total)</label><input id="gq" type="number" inputmode="numeric" min="1" max="36" value="1">
+    <label for="gpy">Proyecto</label><select id="gpy"></select>
+    <label for="gn">Nota (opcional)</label><input id="gn" maxlength="60" autocomplete="off">
+    <div class="err" id="ge" role="alert"></div>
+    <button class="btn" id="gb" type="submit">Agregar gasto</button><button class="btn g" id="gx" type="button" hidden>Cancelar edición</button>
+  </form>
+  <div class="chips" id="fm"></div>
+  <div id="gl"></div>
+</section>
+
+<section id="s-aho">
+  <div id="as"></div>
+  <div class="card">
+    <h2>Ahorro fijo mensual</h2>
+    <label for="meta">Meta de ahorro cada mes (S/)</label><input id="meta" type="number" inputmode="decimal" step="0.01" min="0">
+    <button class="btn g" id="aporta" type="button">Registrar aporte de la meta hoy</button>
+  </div>
+  <form class="card" id="fa" novalidate>
+    <h2>Otro aporte</h2>
+    <div class="r2"><div><label for="am">Monto (S/)</label><input id="am" type="number" inputmode="decimal" step="0.01" min="0"></div><div><label for="ad">Fecha</label><input id="ad" type="date"></div></div>
+    <div class="err" id="ae" role="alert"></div>
+    <button class="btn" type="submit">Agregar aporte</button>
+  </form>
+  <div id="al"></div>
+</section>
+
+<section id="s-pro">
+  <form class="card" id="fp" novalidate>
+    <h2>Nuevo proyecto</h2>
+    <label for="pn">Nombre</label><input id="pn" maxlength="40" autocomplete="off" placeholder="Ej. Viaje a Arequipa">
+    <label for="pb">Presupuesto (S/)</label><input id="pb" type="number" inputmode="decimal" step="0.01" min="0">
+    <div class="err" id="pe" role="alert"></div>
+    <button class="btn" type="submit">Crear proyecto</button>
+  </form>
+  <div id="pl"></div>
+</section>
+
+<section id="s-plan">
+  <form class="card" id="fi" novalidate>
+    <h2>Ingresos del mes</h2>
+    <div class="r2"><div><label for="im">Monto (S/)</label><input id="im" type="number" inputmode="decimal" step="0.01" min="0"></div><div><label for="idt">Fecha</label><input id="idt" type="date"></div></div>
+    <label for="ic">Concepto (opcional)</label><input id="ic" maxlength="40" placeholder="Ej. Sueldo" autocomplete="off">
+    <div class="err" id="ie" role="alert"></div>
+    <button class="btn" type="submit">Agregar ingreso</button>
+  </form>
+  <div id="il"></div>
+  <form class="card" id="ff" novalidate>
+    <h2>Gastos e ingresos fijos</h2>
+    <div class="seg" style="grid-template-columns:1fr 1fr" id="ft"><button type="button" data-ft="g" style="--c:var(--bad)" aria-pressed="true">Gasto fijo</button><button type="button" data-ft="i" style="--c:var(--acc)" aria-pressed="false">Ingreso fijo</button></div>
+    <label for="fn">Nombre</label><input id="fn" maxlength="40" placeholder="Ej. Alquiler" autocomplete="off">
+    <div class="r2"><div><label for="fm2">Monto (S/)</label><input id="fm2" type="number" inputmode="decimal" step="0.01" min="0"></div><div><label for="fd">Día del mes</label><input id="fd" type="number" inputmode="numeric" min="1" max="31" value="1"></div></div>
+    <div class="r2" id="fgp"><div><label for="fc">Categoría</label><select id="fc"></select></div><div><label for="fp2">Tipo de pago</label><select id="fp2"><option>Tarjeta</option><option>Yape</option><option>Efectivo</option></select></div></div>
+    <div class="err" id="fe" role="alert"></div><button class="btn" type="submit">Agregar fijo</button>
+  </form>
+  <div id="fl"></div>
+  <div class="card"><h2>Candado con PIN</h2><small id="pst"></small>
+    <div class="r2"><button class="btn g" id="pset" type="button">Poner o cambiar PIN</button><button class="btn g" id="pdel" type="button">Quitar PIN</button></div></div>
+  <div class="card"><h2>Límite mensual por categoría</h2><small>Déjalo vacío si no quieres límite.</small><div id="lm"></div></div>
+  <div class="card"><h2>Exportar a Excel</h2><small>Archivo .xlsx con hojas de resumen, gastos, ingresos, ahorro y proyectos.</small>
+    <button class="btn" id="xm" type="button">Descargar el mes seleccionado</button>
+    <button class="btn g" id="xa" type="button">Descargar todos los meses</button><div class="err" id="xe" role="alert"></div></div>
+</section>
+</div>
+
+<nav role="tablist">
+  <button role="tab" data-t="res" aria-selected="true"><span>📊</span>Resumen</button>
+  <button role="tab" data-t="gas" aria-selected="false"><span>💸</span>Gastos</button>
+  <button role="tab" data-t="aho" aria-selected="false"><span>🐷</span>Ahorro</button>
+  <button role="tab" data-t="pro" aria-selected="false"><span>📁</span>Proyectos</button>
+  <button role="tab" data-t="plan" aria-selected="false"><span>🎯</span>Plan</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ===== Datos =====
+const K = 'finanzas-v1', $ = s => document.querySelector(s), p2 = n => String(n).padStart(2,'0');
+const MET = {Tarjeta:{i:'💳',c:'var(--m1)'}, Yape:{i:'📱',c:'var(--m2)'}, Efectivo:{i:'💵',c:'var(--m3)'}};
+const hoy = () => { const x = new Date(); return `${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`; };
+const CATS = ['Comida','Transporte','Hogar','Salud','Ocio','Compras','Otros'];
+let db = {g:[], a:[], p:[], ing:[], fx:[], lim:{}, meta:0}, mes = hoy().slice(0,7), mp = 'Tarjeta', fm = 'Todos';
+const cargar = () => { try{ const d = JSON.parse(localStorage.getItem(K)); if(d) db = Object.assign(db, d); }catch(e){} };
+const guardar = () => { try{ localStorage.setItem(K, JSON.stringify(db)); }catch(e){ alert('No se pudo guardar en este navegador.'); } };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const f = n => 'S/ ' + n.toLocaleString('es-PE',{minimumFractionDigits:2, maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sum = a => a.reduce((s,x) => s + x.m, 0);
+const delMes = a => a.filter(x => x.d.startsWith(mes));
+
+// ===== Pintar =====
+function barras(o, t, col){
+  const ks = Object.keys(o).sort((a,b) => o[b]-o[a]);
+  if(!ks.length) return '<p class="mu">Sin datos este mes.</p>';
+  return ks.map(k => `<div class="bar"><div class="bl"><span>${col(k).i||''} ${k}</span><b>${f(o[k])} · ${Math.round(o[k]/t*100)}%</b></div><div class="bt"><i style="width:${o[k]/t*100}%;background:${col(k).c}"></i></div></div>`).join('');
+}
+function barrasCat(o, t){
+  const ks = Object.keys(o).sort((a,b) => o[b]-o[a]);
+  if(!ks.length) return '<p class="mu">Sin datos este mes.</p>';
+  return ks.map(k => { const l = db.lim[k] || 0, over = l && o[k] > l, near = l && !over && o[k] >= l*.8, w = l ? Math.min(100, o[k]/l*100) : o[k]/t*100;
+    return `<div class="bar"><div class="bl"><span>${k}</span><b style="${over?'color:var(--bad)':near?'color:var(--m3)':''}">${f(o[k])}${l ? ' / ' + f(l) : ' · ' + Math.round(o[k]/t*100) + '%'}</b></div><div class="bt"><i style="width:${w}%;background:${over?'var(--bad)':near?'var(--m3)':'var(--acc)'}"></i></div></div>`; }).join('');
+}
+const estaPago = x => (x.t==='g' ? db.g : db.ing).some(y => y.fx===x.id && y.d.startsWith(mes));
+function prevMes(m){ const [y,n] = m.split('-').map(Number), x = new Date(y, n-2, 1); return x.getFullYear() + '-' + p2(x.getMonth()+1); }
+function extraRes(t, pc){
+  const fx = db.fx.filter(x => x.t==='g'), pag = fx.filter(estaPago).length, falta = fx.filter(x => !estaPago(x)).reduce((s,x) => s + x.m, 0);
+  let h = '';
+  if(fx.length) h += `<div class="card"><small>Gastos fijos</small><b>${pag} de ${fx.length} pagados</b><small>${falta > 0 ? 'Faltan ' + f(falta) : 'Todo al día'}</small></div>`;
+  const pg = db.g.filter(x => x.d.startsWith(prevMes(mes))), pt = sum(pg);
+  if(pt > 0){ const dif = (t-pt)/pt*100, po = {}; pg.forEach(x => po[x.c] = (po[x.c]||0) + x.m);
+    const up = Object.keys(pc).map(k => [k, pc[k]-(po[k]||0)]).sort((a,b) => b[1]-a[1])[0];
+    h += `<div class="card"><small>Frente al mes anterior (${f(pt)})</small><b style="color:${dif>0?'var(--bad)':'var(--acc)'}">${dif>0?'+':''}${Math.round(dif)} %</b>${up && up[1] > 0 ? `<small>Lo que más subió: ${up[0]} (+${f(up[1])})</small>` : ''}</div>`; }
+  return h;
+}
+function rF(){
+  $('#fl').innerHTML = db.fx.map(x => `<div class="it" style="--c:${x.t==='g'?'var(--bad)':'var(--acc)'}"><span class="ico">${x.t==='g'?'📌':'💰'}</span><div class="m"><b>${esc(x.n)}</b><small>${f(x.m)} · día ${x.dia}${x.t==='g' ? ' · ' + x.c + ' · ' + x.p : ''}</small></div>${estaPago(x) ? '<span class="ok">✓ ' + (x.t==='g' ? 'Pagado' : 'Recibido') + '</span>' : `<button class="btn sm" data-pay="${x.id}">${x.t==='g' ? 'Marcar pagado' : 'Registrar'}</button>`}<button class="x" data-del="fx:${x.id}" aria-label="Eliminar">🗑</button></div>`).join('') || '<p class="mu">Aún no tienes fijos.</p>';
+}
+function rRes(){
+  const g = delMes(db.g), t = sum(g), ap = sum(delMes(db.a)), ing = sum(delMes(db.ing)), pm = {}, pc = {};
+  g.forEach(x => { pm[x.p] = (pm[x.p]||0) + x.m; pc[x.c] = (pc[x.c]||0) + x.m; });
+  $('#res').innerHTML = `<div class="card"><small>Te queda este mes</small><span class="big" style="color:${ing-t-ap<0?'var(--bad)':'var(--acc)'}">${f(ing-t-ap)}</span><small>Ingresos ${f(ing)} − gastos ${f(t)} − ahorro ${f(ap)}</small></div>${extraRes(t, pc)}<div class="kp"><div class="card"><small>Gastado</small><b>${f(t)}</b><small>${g.length} movimientos</small></div>
+    <div class="card"><small>Ahorrado</small><b>${f(ap)}</b><small>${db.meta ? 'meta ' + f(db.meta) : 'sin meta fijada'}</small></div></div>
+    <div class="card"><h2>Por tipo de pago</h2>${barras(pm, t, k => MET[k])}</div>
+    <div class="card"><h2>Por categoría</h2>${barrasCat(pc, t)}</div>`;
+}
+function rG(){
+  const g = delMes(db.g).filter(x => fm==='Todos' || x.p===fm).sort((a,b) => b.d.localeCompare(a.d));
+  $('#gl').innerHTML = g.length ? g.map(x => { const py = db.p.find(q => q.id===x.py);
+    return `<div class="it" style="--c:${MET[x.p].c}"><span class="ico">${MET[x.p].i}</span><div class="m"><b>${esc(x.n || x.c)}</b>
+    <small>${x.d.slice(8)}/${x.d.slice(5,7)} · ${x.c} · ${x.p}${py ? ' · 📁 ' + esc(py.n) : ''}</small></div><b>${f(x.m)}</b>
+    <button class="x" data-ed="${x.id}" aria-label="Editar">✎</button><button class="x" data-del="g:${x.id}" aria-label="Eliminar">🗑</button></div>`; }).join('') : '<p class="mu">Sin gastos en este filtro.</p>';
+  $('#fm').innerHTML = ['Todos', ...Object.keys(MET)].map(k => `<button class="chip" data-fm="${k}" aria-pressed="${k===fm}">${k}</button>`).join('');
+}
+function rA(){
+  const a = delMes(db.a).sort((x,y) => y.d.localeCompare(x.d)), t = sum(a), pc = db.meta ? t/db.meta*100 : 0;
+  $('#as').innerHTML = `<div class="card"><small>Ahorrado este mes</small><span class="big">${f(t)}</span>
+    ${db.meta ? `<div class="bt"><i style="width:${Math.min(100,pc)}%;background:var(--acc)"></i></div><small>${Math.round(pc)}% de tu meta de ${f(db.meta)}</small>` : '<small>Fija una meta mensual abajo.</small>'}
+    <small style="margin-top:8px">Acumulado total: <b>${f(sum(db.a))}</b></small></div>`;
+  $('#al').innerHTML = a.map(x => `<div class="it" style="--c:var(--acc)"><span class="ico">🐷</span><div class="m"><b>Aporte</b><small>${x.d.slice(8)}/${x.d.slice(5,7)}</small></div><b>${f(x.m)}</b><button class="x" data-del="a:${x.id}" aria-label="Eliminar">🗑</button></div>`).join('');
+}
+function rP(){
+  $('#pl').innerHTML = db.p.length ? db.p.map(q => { const gs = db.g.filter(x => x.py===q.id), t = sum(gs), pc = q.b ? t/q.b*100 : 0;
+    return `<div class="card"><div class="bl"><b>📁 ${esc(q.n)}</b><button class="x" data-del="p:${q.id}" aria-label="Eliminar">🗑</button></div>
+    <div class="bt"><i style="width:${Math.min(100,pc)}%;background:${pc>100?'var(--bad)':'var(--acc)'}"></i></div>
+    <small>${f(t)} de ${f(q.b)} · ${Math.round(pc)}% · ${gs.length} gastos</small></div>`; }).join('') : '<p class="mu">Aún no tienes proyectos. Crea uno y asígnale gastos desde la pestaña Gastos.</p>';
+  $('#gpy').innerHTML = '<option value="">Sin proyecto</option>' + db.p.map(q => `<option value="${q.id}">${esc(q.n)}</option>`).join('');
+}
+function rI(){
+  const a = delMes(db.ing).sort((x,y) => y.d.localeCompare(x.d));
+  $('#il').innerHTML = a.map(x => `<div class="it" style="--c:var(--m1)"><span class="ico">💰</span><div class="m"><b>${esc(x.n || 'Ingreso')}</b><small>${x.d.slice(8)}/${x.d.slice(5,7)}</small></div><b>${f(x.m)}</b><button class="x" data-del="ing:${x.id}" aria-label="Eliminar">🗑</button></div>`).join('') || '<p class="mu">Sin ingresos este mes.</p>';
+  $('#lm').innerHTML = CATS.map(c => `<label for="l-${c}">${c}</label><input id="l-${c}" data-lim="${c}" type="number" inputmode="decimal" step="0.01" min="0" value="${db.lim[c] || ''}">`).join('');
+}
+function todo(){ rRes(); rG(); rA(); rP(); rI(); rF(); $('#meta').value = db.meta || ''; }
+
+// ===== Eventos =====
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x===b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 's-' + b.dataset.t));
+  window.scrollTo(0,0);
+});
+$('#seg').innerHTML = Object.keys(MET).map(k => `<button type="button" data-mp="${k}" style="--c:${MET[k].c}" aria-pressed="${k===mp}">${MET[k].i}<br>${k}</button>`).join('');
+$('#seg').onclick = e => { const b = e.target.closest('[data-mp]'); if(!b) return; mp = b.dataset.mp;
+  $('#seg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.mp===mp)); };
+$('#mes').onchange = e => { mes = e.target.value || mes; todo(); };
+$('#fm').onclick = e => { const b = e.target.closest('[data-fm]'); if(b){ fm = b.dataset.fm; rG(); } };
+
+$('#fg').onsubmit = e => { e.preventDefault();
+  const m = parseFloat($('#gm').value), d = $('#gd').value;
+  if(!(m > 0)){ $('#ge').textContent = 'Escribe un monto mayor a 0.'; return; }
+  if(!d){ $('#ge').textContent = 'Elige una fecha.'; return; }
+  const o = {p:mp, c:$('#gc').value, d, py:$('#gpy').value, n:$('#gn').value.trim()}, q = Math.max(1, Math.min(36, parseInt($('#gq').value) || 1));
+  if(eg){ Object.assign(db.g.find(x => x.id===eg), o, {m}); eg = null; $('#gb').textContent = 'Agregar gasto'; $('#gx').hidden = true; }
+  else if(q > 1 && mp==='Tarjeta'){ const cu = Math.round(m/q*100)/100; for(let i = 0; i < q; i++) db.g.push({id:uid(), m:cu, ...o, d:addMes(d, i), n:(o.n || o.c) + ` (cuota ${i+1}/${q})`}); }
+  else db.g.push({id:uid(), m, ...o});
+  guardar(); $('#gm').value = ''; $('#gn').value = ''; $('#gq').value = 1; mes = d.slice(0,7); const cat = $('#gc').value, lim = db.lim[cat], tc = sum(db.g.filter(x => x.c===cat && x.d.startsWith(mes)));
+  $('#ge').textContent = lim && tc > lim ? `⚠️ Superaste tu límite de ${cat} este mes (${f(tc)} de ${f(lim)}).` : lim && tc >= lim*.8 ? `⚠️ Vas en el ${Math.round(tc/lim*100)} % de tu límite de ${cat}.` : ''; $('#mes').value = mes; todo(); };
+$('#fa').onsubmit = e => { e.preventDefault();
+  const m = parseFloat($('#am').value), d = $('#ad').value;
+  if(!(m > 0) || !d){ $('#ae').textContent = 'Escribe monto y fecha.'; return; }
+  db.a.push({id:uid(), m, d}); guardar(); $('#am').value = ''; $('#ae').textContent = ''; todo(); };
+$('#fp').onsubmit = e => { e.preventDefault();
+  const n = $('#pn').value.trim(), b = parseFloat($('#pb').value);
+  if(!n || !(b > 0)){ $('#pe').textContent = 'Escribe nombre y presupuesto.'; return; }
+  db.p.push({id:uid(), n, b}); guardar(); $('#pn').value = ''; $('#pb').value = ''; $('#pe').textContent = ''; todo(); };
+$('#meta').onchange = e => { db.meta = Math.max(0, parseFloat(e.target.value) || 0); guardar(); todo(); };
+$('#aporta').onclick = () => { if(!(db.meta > 0)){ alert('Primero escribe tu meta mensual.'); return; }
+  db.a.push({id:uid(), m:db.meta, d:hoy()}); guardar(); mes = hoy().slice(0,7); $('#mes').value = mes; todo(); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if(!b || !confirm('¿Eliminar?')) return;
+  const [t, id] = b.dataset.del.split(':');
+  if(t==='g') db.g = db.g.filter(x => x.id!==id);
+  if(t==='a') db.a = db.a.filter(x => x.id!==id);
+  if(t==='ing') db.ing = db.ing.filter(x => x.id!==id);
+  if(t==='fx') db.fx = db.fx.filter(x => x.id!==id);
+  if(t==='p'){ db.p = db.p.filter(x => x.id!==id); db.g.forEach(x => { if(x.py===id) x.py = ''; }); }
+  guardar(); todo(); });
+
+// ===== Ingresos, límites y Excel =====
+$('#fi').onsubmit = e => { e.preventDefault();
+  const m = parseFloat($('#im').value), d = $('#idt').value;
+  if(!(m > 0) || !d){ $('#ie').textContent = 'Escribe monto y fecha.'; return; }
+  db.ing.push({id:uid(), m, d, n:$('#ic').value.trim()}); guardar(); $('#im').value = ''; $('#ic').value = ''; $('#ie').textContent = ''; todo(); };
+$('#lm').onchange = e => { const c = e.target.dataset.lim; if(!c) return; const v = parseFloat(e.target.value);
+  if(v > 0) db.lim[c] = v; else delete db.lim[c]; guardar(); todo(); };
+function exportar(todos){
+  const F = a => todos ? a : delMes(a), g = [...F(db.g)].sort((a,b) => a.d.localeCompare(b.d)), ing = F(db.ing), ah = F(db.a);
+  const T = sum(g), I = sum(ing), A = sum(ah), pm = {}, pc = {};
+  g.forEach(x => { pm[x.p] = (pm[x.p]||0) + x.m; pc[x.c] = (pc[x.c]||0) + x.m; });
+  const pn = id => (db.p.find(q => q.id===id) || {}).n || '';
+  const hojas = [
+    ['Resumen', [['Periodo', todos ? 'Todos los meses' : mes], ['Ingresos', I], ['Gastos', T], ['Ahorro', A], ['Te queda', I-T-A], [],
+      ['Tipo de pago', 'Monto'], ...Object.keys(MET).map(k => [k, pm[k]||0]), [],
+      ['Categoría', 'Gastado', 'Límite mensual'], ...CATS.map(c => [c, pc[c]||0, db.lim[c]||''])]],
+    ['Gastos', [['Fecha','Monto','Tipo de pago','Categoría','Proyecto','Nota'], ...g.map(x => [x.d, x.m, x.p, x.c, pn(x.py), x.n||''])]],
+    ['Ingresos', [['Fecha','Monto','Concepto'], ...ing.map(x => [x.d, x.m, x.n||''])]],
+    ['Ahorro', [['Fecha','Monto'], ...ah.map(x => [x.d, x.m])]],
+    ['Proyectos', [['Proyecto','Presupuesto','Gastado'], ...db.p.map(q => [q.n, q.b, sum(db.g.filter(x => x.py===q.id))])]]];
+  const nombre = 'finanzas-' + (todos ? 'todo' : mes);
+  try{
+    if(typeof XLSX === 'undefined') throw new Error('sin librería');
+    const wb = XLSX.utils.book_new();
+    hojas.forEach(([n, d]) => { const ws = XLSX.utils.aoa_to_sheet(d); ws['!cols'] = [{wch:16},{wch:14},{wch:16},{wch:14},{wch:18},{wch:30}]; XLSX.utils.book_append_sheet(wb, ws, n); });
+    XLSX.writeFile(wb, nombre + '.xlsx'); $('#xe').textContent = '';
+  }catch(err){
+    try{ // Plan B: CSV solo de gastos, que Excel también abre
+      const csv = '\ufeff' + hojas[1][1].map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+      a.download = nombre + '-gastos.csv'; document.body.appendChild(a); a.click(); a.remove();
+      $('#xe').textContent = 'No cargó la librería de Excel; se descargó un CSV con los gastos.';
+    }catch(e2){ $('#xe').textContent = 'Este navegador no permitió la descarga.'; }
+  }
+}
+$('#xm').onclick = () => exportar(false);
+$('#xa').onclick = () => exportar(true);
+
+// ===== Fijos, edición, cuotas y PIN =====
+const diaDe = (m, dia) => { const [y,n] = m.split('-').map(Number); return m + '-' + p2(Math.min(dia, new Date(y, n, 0).getDate())); };
+const addMes = (d, i) => { const [y,m,dd] = d.split('-').map(Number), x = new Date(y, m-1+i, 1); return diaDe(x.getFullYear() + '-' + p2(x.getMonth()+1), dd); };
+let eg = null, ft = 'g';
+function setMp(k){ mp = k; $('#seg').querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y.dataset.mp===k)); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ed]'); if(!b) return;
+  const x = db.g.find(q => q.id===b.dataset.ed); if(!x) return; eg = x.id;
+  $('#gm').value = x.m; $('#gc').value = x.c; $('#gd').value = x.d; $('#gpy').value = x.py || ''; $('#gn').value = x.n || ''; $('#gq').value = 1; setMp(x.p);
+  $('#gb').textContent = 'Guardar cambios'; $('#gx').hidden = false; window.scrollTo({top:0, behavior:'smooth'}); });
+$('#gx').onclick = () => { eg = null; $('#fg').reset(); $('#gd').value = hoy(); setMp('Tarjeta'); $('#gb').textContent = 'Agregar gasto'; $('#gx').hidden = true; };
+$('#ft').onclick = e => { const b = e.target.closest('[data-ft]'); if(!b) return; ft = b.dataset.ft;
+  $('#ft').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.ft===ft)); $('#fgp').style.display = ft==='g' ? '' : 'none'; };
+$('#ff').onsubmit = e => { e.preventDefault();
+  const n = $('#fn').value.trim(), m = parseFloat($('#fm2').value), dia = Math.min(31, Math.max(1, parseInt($('#fd').value) || 1));
+  if(!n || !(m > 0)){ $('#fe').textContent = 'Escribe nombre y monto.'; return; }
+  db.fx.push({id:uid(), t:ft, n, m, dia, c:$('#fc').value, p:$('#fp2').value}); guardar(); $('#fn').value = ''; $('#fm2').value = ''; $('#fe').textContent = ''; todo(); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pay]'); if(!b) return;
+  const x = db.fx.find(q => q.id===b.dataset.pay), v = parseFloat((prompt('Monto (S/)', x.m) || '').replace(',', '.'));
+  if(!(v > 0)) return;
+  const h = hoy(), d = mes===h.slice(0,7) ? h : diaDe(mes, x.dia);
+  if(x.t==='g') db.g.push({id:uid(), m:v, p:x.p, c:x.c, d, py:'', n:x.n, fx:x.id}); else db.ing.push({id:uid(), m:v, d, n:x.n, fx:x.id});
+  guardar(); todo(); });
+// PIN: solo evita miradas casuales; los datos no se cifran
+const PK = 'finanzas-pin';
+const hash = async s => { try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fin:' + s)); return [...new Uint8Array(b)].map(x => p2(x.toString(16))).join(''); }catch(e){ return 'x' + s; } };
+const tienePin = () => { try{ return !!localStorage.getItem(PK); }catch(e){ return false; } };
+function bloquear(){ if(!tienePin()) return; $('#lock').classList.add('on'); $('#pin').value = ''; $('#pe2').textContent = ''; setTimeout(() => $('#pin').focus(), 50); }
+async function abrir(){ let ok = false; try{ ok = (await hash($('#pin').value)) === localStorage.getItem(PK); }catch(e){}
+  if(ok) $('#lock').classList.remove('on'); else $('#pe2').textContent = 'PIN incorrecto.'; }
+$('#unl').onclick = abrir; $('#pin').onkeydown = e => { if(e.key==='Enter') abrir(); };
+function pinTxt(){ $('#pst').textContent = tienePin() ? 'Candado activado: se pide el PIN al abrir la app.' : 'Sin candado.'; }
+$('#pset').onclick = async () => { const a = prompt('Nuevo PIN (4 a 8 números)'); if(!a) return;
+  if(!/^\d{4,8}$/.test(a)){ alert('El PIN debe tener entre 4 y 8 números.'); return; }
+  if(a !== prompt('Repite el PIN')){ alert('No coinciden.'); return; }
+  try{ localStorage.setItem(PK, await hash(a)); }catch(e){ alert('No se pudo guardar.'); } pinTxt(); };
+$('#pdel').onclick = () => { if(!tienePin()) return; try{ localStorage.removeItem(PK); }catch(e){} pinTxt(); };
+document.addEventListener('visibilitychange', () => { if(document.hidden) bloquear(); });
+
+// ===== Copia de seguridad =====
+$('#exp').onclick = async () => { const b = $('#bk'); b.value = JSON.stringify(db); b.select();
+  try{ await navigator.clipboard.writeText(b.value); alert('Datos copiados.'); }catch(e){ alert('Copia el texto manualmente.'); } };
+$('#imp').onclick = () => { try{
+  const d = JSON.parse($('#bk').value), ya = new Set([...db.g, ...db.a, ...db.p, ...db.ing, ...db.fx].map(x => x.id));
+  ['g','a','p','ing','fx'].forEach(k => (d[k]||[]).forEach(x => { if(x && x.id && !ya.has(x.id)) db[k].push(x); }));
+  if(!db.meta && d.meta) db.meta = d.meta;
+  if(d.lim) db.lim = Object.assign({}, d.lim, db.lim);
+  guardar(); todo(); $('#bk').value = ''; alert('Datos importados.');
+}catch(e){ alert('El texto no es válido.'); } };
+
+// ===== Inicio =====
+cargar(); $('#mes').value = mes; $('#gd').value = hoy(); $('#ad').value = hoy(); $('#idt').value = hoy(); $('#fc').innerHTML = CATS.map(c => `<option>${c}</option>`).join(''); pinTxt(); todo(); bloquear();
+</script>
+</body>
+</html>
